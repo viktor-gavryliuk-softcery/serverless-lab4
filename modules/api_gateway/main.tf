@@ -1,6 +1,7 @@
 variable "api_name" { type = string }
 variable "lambda_invoke_arn" { type = string }
 variable "lambda_function_name" { type = string }
+
 resource "aws_apigatewayv2_api" "http_api" {
   name          = var.api_name
   protocol_type = "HTTP"
@@ -35,6 +36,13 @@ resource "aws_apigatewayv2_route" "get_note" {
 resource "aws_apigatewayv2_route" "delete_note" {
   api_id    = aws_apigatewayv2_api.http_api.id
   route_key = "DELETE /notes/{id}"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+}
+
+# Лаб. 5: новий маршрут для AI-аналізу ключових фраз
+resource "aws_apigatewayv2_route" "get_phrases" {
+  api_id    = aws_apigatewayv2_api.http_api.id
+  route_key = "GET /notes/{id}/phrases"
   target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
 

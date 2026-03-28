@@ -39,6 +39,7 @@ resource "aws_iam_role_policy" "dynamodb_access" {
         "dynamodb:GetItem",
         "dynamodb:PutItem",
         "dynamodb:DeleteItem",
+        "dynamodb:UpdateItem",
       ]
       Resource = var.dynamodb_table_arn
     }]
@@ -58,6 +59,20 @@ resource "aws_iam_role_policy" "s3_log_access" {
   })
 }
 
+# Лаб. 5: IAM-дозвіл для Amazon Comprehend (принцип найменших привілеїв)
+resource "aws_iam_role_policy" "comprehend_access" {
+  name = "${var.function_name}-comprehend-access"
+  role = aws_iam_role.lambda_exec.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["comprehend:DetectKeyPhrases"]
+      Resource = "*"
+    }]
+  })
+}
+
 resource "aws_lambda_function" "api_handler" {
   filename         = data.archive_file.lambda_zip.output_path
   function_name    = var.function_name
@@ -65,6 +80,7 @@ resource "aws_lambda_function" "api_handler" {
   handler          = "app.handler"
   runtime          = "python3.12"
   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+  timeout          = 30
 
   environment {
     variables = {
